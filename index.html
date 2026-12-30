@@ -30,6 +30,7 @@
     </nav>
 
     <div class="top-actions">
+      <button class="icon-btn" id="hudToggleBtn" type="button" title="Toggle Cinema Mode (H)">🎬 Cinema (H)</button>
       <button class="icon-btn accent" id="exportBtn" type="button">📸 Export 1920×1080 HD</button>
       <button class="icon-btn" id="plaqueBtn" type="button" title="Voyager Golden Record Provenance (Ctrl+Shift+A)">✦ Golden Record</button>
     </div>
@@ -77,6 +78,12 @@
       <input id="altSlider" type="range" min="0.2" max="120" step="0.2" value="92" aria-label="Atmospheric Altitude in Kilometers" />
       <span id="altReadout" style="min-width:74px;text-align:right;color:var(--cyan);">92.0 km</span>
       <button class="icon-btn" id="autoDescentBtn" type="button">⏸ Pause</button>
+    </div>
+
+    <div class="alt-controls" id="sunControls" style="display:flex;">
+      <span style="color:var(--cyan);font-weight:700;">SOLAR ANGLE</span>
+      <input id="sunSlider" type="range" min="0.4" max="5.9" step="0.02" value="2.48" aria-label="Solar Illumination Angle" />
+      <span id="sunReadout" style="min-width:56px;text-align:right;color:var(--amber);">142°</span>
     </div>
 
     <button class="coords-btn" id="coordsBtn" type="button" title="Inspect Golden Record Provenance">
@@ -188,18 +195,21 @@
           : `🚀 DIVE INTO ${w.name.toUpperCase()} ATMOSPHERE`;
       }
 
-      // Bottom altitude bar
+      // Bottom altitude & sun angle bars
       const isAtmo = engine.mode === "atmosphere";
+      const isOrbit = engine.mode === "orbit";
       altControls.style.display = isAtmo ? "flex" : "none";
+      const sunControls = document.getElementById("sunControls");
+      sunControls.style.display = isOrbit ? "flex" : "none";
       if (isAtmo) {
         altSlider.value = String(engine.altitudeKm.toFixed(1));
         altReadout.textContent = `${engine.altitudeKm.toFixed(1)} km`;
         autoDescentBtn.textContent = engine.autoDescent ? "⏸ Pause" : "▶ Descend";
-        statusLeft.textContent = `ATMOSPHERIC ENTRY: ${w.name.toUpperCase()} • SCROLL OR DRAG SLIDER`;
+        statusLeft.textContent = `WEBGL2 ATMOSPHERIC DIVE: ${w.name.toUpperCase()} • ${computeAtmosphereAtAltitude(w, engine.altitudeKm).layer}`;
       } else {
         statusLeft.textContent = engine.mode === "universe"
-          ? "OBSERVABLE COSMOS • SELECT A GALAXY TO INSPECT OR EXPLORE"
-          : `ORBITING ${w.name.toUpperCase()} • DRAG TO ROTATE • SCROLL TO ZOOM`;
+          ? `WEBGL2 VOLUMETRIC GALAXY: ${g.name.toUpperCase()} • DRAG 3D CAMERA • SCROLL TO ZOOM`
+          : `WEBGL2 PBR ORBIT: ${w.name.toUpperCase()} • DRAG TO ROTATE • ADJUST SUN TERMINATOR`;
       }
     }
 
@@ -275,6 +285,25 @@
     });
 
     document.getElementById("exportBtn").addEventListener("click", () => engine.exportFullHD());
+
+    const sunSlider = document.getElementById("sunSlider");
+    const sunReadout = document.getElementById("sunReadout");
+    sunSlider.addEventListener("input", () => {
+      engine.sunAngle = parseFloat(sunSlider.value);
+      sunReadout.textContent = `${Math.round((engine.sunAngle * 180) / Math.PI)}°`;
+    });
+
+    let cinemaMode = false;
+    function toggleCinema() {
+      cinemaMode = !cinemaMode;
+      document.querySelector(".hud-left").style.display = cinemaMode ? "none" : "";
+      document.querySelector(".hud-right").style.display = cinemaMode ? "none" : "";
+      document.getElementById("hudToggleBtn").textContent = cinemaMode ? "🛰️ Show HUD (H)" : "🎬 Cinema (H)";
+    }
+    document.getElementById("hudToggleBtn").addEventListener("click", toggleCinema);
+    window.addEventListener("keydown", (e) => {
+      if (e.key.toLowerCase() === "h" && !e.ctrlKey && !e.metaKey && !e.altKey) toggleCinema();
+    });
 
     // Golden Record Provenance Plaque (shows creator Adem AYGÜN + SHA-256 verification)
     const plaqueDialog = document.getElementById("plaqueDialog");

@@ -4,12 +4,12 @@
 
 # COSMOS LEGACY: The Final Gift to Humanity
 
-**A Real-Time Full HD (1920×1080) Procedural Universe, Newly Charted Frontier Galaxies & Exoplanets, and Live Atmospheric Entry & Descent Observatory.**
+**A Real-Time Full HD (1920×1080) WebGL2 / GLSL ES 3.00 Ray-Traced Universe, Volumetric Spiral Galaxies & Gravitational-Lensing Quasar, PBR Frontier Exoplanets, and 3D Ray-Marched Atmospheric Descent Observatory.**
 
 [![Launch Full HD Observatory](https://img.shields.io/badge/LIVE%20OBSERVATORY-LAUNCH%20FULL%20HD-00f5d4?style=for-the-badge&logo=googlechrome&logoColor=black)](https://timetraveler2099.github.io/cosmos-legacy/)
 [![Resolution](https://img.shields.io/badge/RENDER-FULL%20HD%201920×1080-f5b041?style=for-the-badge&labelColor=050a15)](#-full-hd-19201080-visual-showcase)
 [![Galaxies & Worlds](https://img.shields.io/badge/CATALOG-5%20GALAXIES%20•%206%20WORLDS-5fd3a6?style=for-the-badge&labelColor=050a15)](#-charted-galaxies--frontier-exoplanets)
-[![Zero Dependencies](https://img.shields.io/badge/ENGINE-ZERO%20DEPENDENCIES-38bdf8?style=for-the-badge&labelColor=050a15)](#-architecture--astrophysical-models)
+[![WebGL2 Ray-Tracing](https://img.shields.io/badge/ENGINE-WEBGL2%20GLSL%20300%20ES-38bdf8?style=for-the-badge&labelColor=050a15)](#-architecture--astrophysical-models)
 [![Creator Provenance](https://img.shields.io/badge/CREATOR-Adem%20AYG%C3%9CN-c084fc?style=for-the-badge&labelColor=050a15)](#-voyager-golden-record--cryptographic-provenance)
 [![License: MIT](https://img.shields.io/badge/LICENSE-MIT-94a3b8?style=for-the-badge&labelColor=050a15)](LICENSE)
 
@@ -31,27 +31,32 @@
 
 ## 🖼️ Full HD (1920×1080) Visual Showcase
 
-All four frames below were rendered live at **1920×1080 Full HD** directly by the procedural engine in [`src/engine.js`](src/engine.js):
+All five frames below were ray-traced live at **1920×1080 Full HD** directly by our custom **WebGL2 / GLSL ES 3.00** shaders in [`src/shaders.js`](src/shaders.js) & [`src/engine.js`](src/engine.js) — zero pre-rendered textures, zero external libraries:
 
-### 1. Observable Cosmic Web & Newly Charted Frontier Galaxies
-Gravitational cosmic filaments linking the **Milky Way** and **Andromeda (M31)** with three newly charted frontier galaxies: **Aethelgard-IX**, **Vespera Veil**, and **Kronos Halo**.
+### 1. Relativistic Volumetric Galaxy & Gravitational-Lensing Quasar (`Kronos Halo`)
+Real-time 3D volumetric spiral density waves, dark dust absorption lanes, and an *Interstellar*-style supermassive quasar black hole with Einstein ray bending and photon ring glow.
 
-![Observable Universe Full HD](docs/images/01-observable-universe-hd.png)
+![Kronos Halo Volumetric Galaxy & Quasar Full HD](docs/images/01-observable-universe-hd.png)
 
-### 2. Planetary Orbit — Newly Discovered Pelagic Exoplanet `Aurelia-9b` (`ESI 0.93`)
-Real-time 3D ray-lit procedural sphere with multi-octave FBM continents, Blinn-Phong ocean sunlight glint, swirling cloud deck, polar ice cap, Fresnel Rayleigh limb scattering, and NASA Mission Control telemetry.
+### 2. Ray-Traced PBR Exoplanet — Newly Discovered `Aurelia-9b` (`ESI 0.93`)
+Analytical pixel-exact ray-sphere intersection with domain-warped continents, finite-difference **bump normal mapping**, **real cast cloud shadows** onto oceans and land, GGX ocean sun glint, sunset terminator scattering, and volumetric Rayleigh/Mie limb glow.
 
-![Aurelia-9b Planetary Orbit Full HD](docs/images/02-aurelia-9b-orbit-hd.png)
+![Aurelia-9b Ray-Traced PBR Orbit Full HD](docs/images/02-aurelia-9b-orbit-hd.png)
 
-### 3. Live Atmospheric Entry & Descent (`120 km → 0.2 km`) — Ringed World `Caelum-IV`
-Descend continuously through the **Exosphere → Thermosphere → Mesosphere → Stratosphere → Troposphere**. Watch planetary rings arch across the upper sky, volumetric cloud decks part around you, mountains and oceans rise from the haze, and live barometric pressure, temperature, and Mach telemetry update in real time.
+### 3. 3D Ray-Marched Atmospheric Entry & Descent (`120 km → 0.2 km`) — Ringed World `Caelum-IV`
+True 3D volumetric ray-marched clouds, fractal mountain terrain, reflective sunlit ocean waves, sweeping planetary sky rings, hypersonic re-entry plasma, and continuous hydrostatic barometric physics.
 
-![Caelum-IV Atmospheric Descent Full HD](docs/images/03-atmosphere-descent-hd.png)
+![Caelum-IV 3D Ray-Marched Atmospheric Descent Full HD](docs/images/03-atmosphere-descent-hd.png)
 
 ### 4. Deep Frontier Volcanic Twilight World — `Nyx-Prime`
-An obsidian volcanic super-Earth orbiting a crimson M1V dwarf in the **Vespera Veil** galaxy, illuminated by glowing tectonic magma fissures and dense sulfur-amber atmospheric scattering.
+Obsidian basalt crust fractured by incandescent tectonic magma rifts, bump-mapped ridges, crimson atmospheric limb scattering, and solar terminator illumination.
 
 ![Nyx-Prime Volcanic Exoplanet Full HD](docs/images/04-nyx-prime-hd.png)
+
+### 5. Two-Way Ray-Traced Planetary Ring Shadows — `Saturn`
+Analytical concentric ringlet waves, Cassini & Encke gaps, **Saturn's curved eclipse shadow cast across the rings**, and **ring shadows cast back onto Saturn's banded cloud decks**.
+
+![Saturn Two-Way Ring Shadows Full HD](docs/images/05-saturn-rings-hd.png)
 
 ---
 
@@ -153,16 +158,18 @@ cosmos-legacy/
 ├── index.html                           # NASA Mission Control HUD & Full HD Observatory entry
 ├── src/
 │   ├── catalog.js                       # 5 Galaxies, 6 Worlds, barometric physics & provenance seed
-│   ├── engine.js                        # Real-time Full HD procedural universe & atmospheric dive engine
+│   ├── shaders.js                       # 3 custom WebGL2 / GLSL ES 3.00 ray-tracing & ray-marching shaders
+│   ├── engine.js                        # Real-time WebGL2 GPU engine & 1920×1080 PNG tEXt exporter
 │   └── styles.css                       # Glassmorphic NASA Mission Control dark interface
 ├── scripts/
 │   └── verify_provenance.py             # Multi-layer steganography, seed & PNG metadata verifier
 ├── docs/images/
 │   ├── banner-cosmos.svg                # Animated hero banner
-│   ├── 01-observable-universe-hd.png    # 1920×1080 Observable Universe capture
-│   ├── 02-aurelia-9b-orbit-hd.png       # 1920×1080 Aurelia-9b planetary orbit capture
-│   ├── 03-atmosphere-descent-hd.png     # 1920×1080 Caelum-IV atmospheric dive capture
-│   └── 04-nyx-prime-hd.png              # 1920×1080 Nyx-Prime volcanic world capture
+│   ├── 01-observable-universe-hd.png    # 1920×1080 WebGL2 Kronos Halo volumetric galaxy & quasar
+│   ├── 02-aurelia-9b-orbit-hd.png       # 1920×1080 WebGL2 Aurelia-9b ray-traced PBR orbit
+│   ├── 03-atmosphere-descent-hd.png     # 1920×1080 WebGL2 Caelum-IV 3D atmospheric dive
+│   ├── 04-nyx-prime-hd.png              # 1920×1080 WebGL2 Nyx-Prime volcanic world
+│   └── 05-saturn-rings-hd.png           # 1920×1080 WebGL2 Saturn two-way ring shadows
 ├── LICENSE                              # MIT License — Copyright (c) 2026 Adem AYGÜN
 └── README.md                            # Complete scientific & visual documentation
 ```
