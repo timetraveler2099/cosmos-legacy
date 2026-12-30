@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="author" content="Adem AYGÜN" />
+  <meta name="description" content="COSMOS LEGACY — The Final Gift to Humanity. Real-time Full HD interactive Universe, newly discovered Galaxies & Exoplanets, and live Atmospheric Entry Dive Simulator." />
+  <title>COSMOS LEGACY — Real-Time Full HD Universe &amp; Atmospheric Dive Explorer</title>
+  <link rel="stylesheet" href="src/styles.css" />
+</head>
+<body>
+  <!-- COSMOS LEGACY :: GOLDEN RECORD PROVENANCE :: ​‌​​​​​‌​‌‌​​‌​​​‌‌​​‌​‌​‌‌​‌‌​‌​​‌​​​​​​‌​​​​​‌​‌​‌‌​​‌​‌​​​‌‌‌‌‌​​​​‌‌‌​​‌‌‌​​​‌​​‌‌‌​​​‌​​​​​​‌‌‌‌‌​​​​‌​​​​​​‌​​​​‌‌​‌​​‌‌‌‌​‌​‌​​‌‌​‌​​‌‌​‌​‌​​‌‌‌‌​‌​‌​​‌‌​​‌​​​​​​‌​​‌‌​​​‌​​​‌​‌​‌​​​‌‌‌​‌​​​​​‌​‌​​​​‌‌​‌​‌‌​​‌​​‌​​​​​​‌‌‌‌‌​​​​‌​​​​​​‌​​​​​​​‌‌‌​‌​​​‌‌​‌​​‌​‌‌​‌‌​‌​‌‌​​‌​‌​‌‌‌​‌​​​‌‌‌​​‌​​‌‌​​​​‌​‌‌‌​‌‌​​‌‌​​‌​‌​‌‌​‌‌​​​‌‌​​‌​‌​‌‌‌​​‌​​​‌‌​​‌​​​‌‌​​​​​​‌‌‌​​‌​​‌‌‌​​‌ :: END -->
+  <canvas id="viewport" aria-label="Interactive Full HD Cosmos Viewport"></canvas>
+
+  <!-- Top Mission Control Bar -->
+  <header class="hud-top">
+    <div class="brand">
+      <div class="brand-badge">CL</div>
+      <div>
+        <h1>COSMOS LEGACY</h1>
+        <small>THE FINAL GIFT TO HUMANITY // FULL HD DEEP SPACE OBSERVATORY</small>
+      </div>
+    </div>
+
+    <nav class="mode-switch" aria-label="Cosmic View Scale">
+      <button class="mode-btn" data-mode="universe" type="button">🌌 OBSERVABLE UNIVERSE</button>
+      <button class="mode-btn active" data-mode="orbit" type="button">🪐 PLANETARY ORBIT</button>
+      <button class="mode-btn dive" data-mode="atmosphere" type="button">🔥 ATMOSPHERIC DIVE</button>
+    </nav>
+
+    <div class="top-actions">
+      <button class="icon-btn accent" id="exportBtn" type="button">📸 Export 1920×1080 HD</button>
+      <button class="icon-btn" id="plaqueBtn" type="button" title="Voyager Golden Record Provenance (Ctrl+Shift+A)">✦ Golden Record</button>
+    </div>
+  </header>
+
+  <!-- Left Navigation Panel -->
+  <aside class="hud-left" aria-label="Galaxies and Worlds Catalog">
+    <div class="panel-label">
+      <span>Charted Galaxies</span>
+      <span style="color:var(--cyan)">5</span>
+    </div>
+    <div id="galaxyList" style="display:flex;flex-direction:column;gap:6px;"></div>
+
+    <div class="panel-label" style="margin-top:8px;">
+      <span>Worlds &amp; Frontier Exoplanets</span>
+      <span style="color:var(--amber)">6</span>
+    </div>
+    <div id="worldList" style="display:flex;flex-direction:column;gap:6px;"></div>
+  </aside>
+
+  <!-- Right NASA Scientific Telemetry Panel -->
+  <aside class="hud-right" aria-label="Astrophysical Telemetry">
+    <div>
+      <span class="tag new" id="worldBadge">NEWLY DISCOVERED</span>
+      <h2 class="world-title" id="worldTitle">Aurelia-9b</h2>
+      <div class="world-desig" id="worldDesig">AET-9b // Aethelgard-IX</div>
+    </div>
+    <p class="world-desc" id="worldDesc"></p>
+
+    <div class="panel-label"><span>Astrophysical Telemetry</span></div>
+    <div class="telemetry-grid" id="teleGrid"></div>
+
+    <div class="panel-label"><span>Atmospheric Composition</span></div>
+    <div class="gas-list" id="gasList"></div>
+
+    <button class="dive-cta" id="diveCta" type="button">🚀 DIVE INTO ATMOSPHERE (120 KM → SURFACE)</button>
+  </aside>
+
+  <!-- Bottom Telemetry & Altitude Control Bar -->
+  <footer class="hud-bottom">
+    <div id="statusLeft">DRAG TO ROTATE • SCROLL TO ZOOM • FULL HD PROCEDURAL ENGINE</div>
+
+    <div class="alt-controls" id="altControls" style="display:none;">
+      <span style="color:var(--amber);font-weight:700;">ALTITUDE</span>
+      <input id="altSlider" type="range" min="0.2" max="120" step="0.2" value="92" aria-label="Atmospheric Altitude in Kilometers" />
+      <span id="altReadout" style="min-width:74px;text-align:right;color:var(--cyan);">92.0 km</span>
+      <button class="icon-btn" id="autoDescentBtn" type="button">⏸ Pause</button>
+    </div>
+
+    <button class="coords-btn" id="coordsBtn" type="button" title="Inspect Golden Record Provenance">
+      RA 20h99m • DEC +27° • SEED VERIFIED
+    </button>
+  </footer>
+
+  <!-- Voyager Golden Record Authorship & Cryptographic Provenance Plaque -->
+  <dialog class="plaque" id="plaqueDialog">
+    <h2>✦ VOYAGER GOLDEN RECORD — PROVENANCE PLAQUE</h2>
+    <p style="margin:0 0 12px;font-size:13px;color:var(--muted);">
+      COSMOS LEGACY is released as an open astronomical gift to humanity. Its starfield generator, procedural planetary shaders, and Full HD PNG exports are cryptographically bound to the original creator signature below:
+    </p>
+    <pre id="plaqueData"></pre>
+    <div style="display:flex;justify-content:flex-end;margin-top:14px;">
+      <button class="icon-btn accent" id="closePlaqueBtn" type="button">Close Plaque</button>
+    </div>
+  </dialog>
+
+  <script type="module">
+    import { COSMIC_SEED, GALAXIES, WORLDS, computeAtmosphereAtAltitude, decodeProvenance } from "./src/catalog.js";
+    import { CosmosEngine } from "./src/engine.js";
+
+    const canvas = document.getElementById("viewport");
+    const galaxyListEl = document.getElementById("galaxyList");
+    const worldListEl = document.getElementById("worldList");
+    const altControls = document.getElementById("altControls");
+    const altSlider = document.getElementById("altSlider");
+    const altReadout = document.getElementById("altReadout");
+    const autoDescentBtn = document.getElementById("autoDescentBtn");
+    const statusLeft = document.getElementById("statusLeft");
+    const diveCta = document.getElementById("diveCta");
+
+    let engine;
+
+    function syncHUD() {
+      if (!engine) return;
+      const w = engine.selectedWorld;
+      const g = engine.selectedGalaxy;
+
+      // Active mode buttons
+      document.querySelectorAll(".mode-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.mode === engine.mode);
+      });
+
+      // Active list items
+      galaxyListEl.querySelectorAll(".list-item").forEach((b) => {
+        b.classList.toggle("active", b.dataset.id === g.id);
+      });
+      worldListEl.querySelectorAll(".list-item").forEach((b) => {
+        b.classList.toggle("active", b.dataset.id === w.id);
+      });
+
+      // Right panel content
+      const badge = document.getElementById("worldBadge");
+      const title = document.getElementById("worldTitle");
+      const desig = document.getElementById("worldDesig");
+      const desc = document.getElementById("worldDesc");
+      const tele = document.getElementById("teleGrid");
+      const gas = document.getElementById("gasList");
+
+      if (engine.mode === "universe") {
+        badge.textContent = g.status;
+        badge.className = "tag " + (g.status === "NEWLY DISCOVERED" ? "new" : "known");
+        title.textContent = g.name;
+        desig.textContent = g.designation;
+        desc.textContent = g.summary;
+        tele.innerHTML = [
+          ["DISTANCE", g.distance],
+          ["DIAMETER", g.diameter],
+          ["STAR COUNT", g.stars],
+          ["SPIRAL ARMS", `${g.arms} Major Arms`],
+        ].map(([k, v]) => `<div class="tele-cell"><small>${k}</small><strong>${v}</strong></div>`).join("");
+        gas.innerHTML = `<div class="tele-cell"><small>CHARTED FRONTIER WORLD</small><strong style="color:var(--cyan)">${w.name} (${w.status})</strong></div>`;
+        diveCta.textContent = `🪐 FLY TO ${w.name.toUpperCase()} ORBIT`;
+      } else {
+        badge.textContent = w.status;
+        badge.className = "tag " + (w.status === "NEWLY DISCOVERED" ? "new" : "known");
+        title.textContent = w.name;
+        desig.textContent = `${w.designation} • ${w.starType}`;
+        desc.textContent = w.description;
+
+        const atmo = computeAtmosphereAtAltitude(w, engine.altitudeKm);
+        const cells = engine.mode === "atmosphere"
+          ? [
+              ["ALTITUDE", `${atmo.altitudeKm.toFixed(1)} km`],
+              ["LAYER", atmo.layer.split(" ")[0]],
+              ["PRESSURE", `${atmo.pressureBar.toFixed(3)} bar`],
+              ["TEMPERATURE", `${atmo.tempK} K (${atmo.tempC}°C)`],
+              ["ENTRY SPEED", `Mach ${atmo.mach}`],
+              ["WIND VELOCITY", w.windSpeed],
+            ]
+          : [
+              ["DISTANCE", w.distance],
+              ["RADIUS", w.radiusEarth],
+              ["GRAVITY", w.gravity],
+              ["ESCAPE VEL", w.escapeVel],
+              ["SURFACE TEMP", `${w.surfaceTempK} K (${w.surfaceTempK - 273}°C)`],
+              ["EARTH SIMILARITY", `ESI ${w.esi.toFixed(2)}`],
+            ];
+        tele.innerHTML = cells.map(([k, v]) => `<div class="tele-cell"><small>${k}</small><strong>${v}</strong></div>`).join("");
+        gas.innerHTML = w.composition.map((c) => `
+          <div class="gas-row">
+            <div class="gas-head"><span>${c.gas}</span><span style="color:${c.color}">${c.pct}%</span></div>
+            <div class="gas-track"><div class="gas-fill" style="width:${c.pct}%;background:${c.color}"></div></div>
+          </div>`).join("");
+        diveCta.textContent = engine.mode === "atmosphere"
+          ? "🛰️ RETURN TO PLANETARY ORBIT"
+          : `🚀 DIVE INTO ${w.name.toUpperCase()} ATMOSPHERE`;
+      }
+
+      // Bottom altitude bar
+      const isAtmo = engine.mode === "atmosphere";
+      altControls.style.display = isAtmo ? "flex" : "none";
+      if (isAtmo) {
+        altSlider.value = String(engine.altitudeKm.toFixed(1));
+        altReadout.textContent = `${engine.altitudeKm.toFixed(1)} km`;
+        autoDescentBtn.textContent = engine.autoDescent ? "⏸ Pause" : "▶ Descend";
+        statusLeft.textContent = `ATMOSPHERIC ENTRY: ${w.name.toUpperCase()} • SCROLL OR DRAG SLIDER`;
+      } else {
+        statusLeft.textContent = engine.mode === "universe"
+          ? "OBSERVABLE COSMOS • SELECT A GALAXY TO INSPECT OR EXPLORE"
+          : `ORBITING ${w.name.toUpperCase()} • DRAG TO ROTATE • SCROLL TO ZOOM`;
+      }
+    }
+
+    // Build navigator lists
+    for (const g of GALAXIES) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "list-item";
+      btn.dataset.id = g.id;
+      btn.innerHTML = `
+        <div class="row1">
+          <span>${g.name}</span>
+          <span class="tag ${g.status === "NEWLY DISCOVERED" ? "new" : "known"}">${g.status === "NEWLY DISCOVERED" ? "NEW" : "KNOWN"}</span>
+        </div>
+        <div class="sub">${g.distance} • ${g.stars}</div>`;
+      btn.addEventListener("click", () => {
+        engine.selectGalaxy(g.id);
+        engine.setMode("universe");
+      });
+      galaxyListEl.appendChild(btn);
+    }
+
+    for (const w of WORLDS) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "list-item";
+      btn.dataset.id = w.id;
+      btn.innerHTML = `
+        <div class="row1">
+          <span>${w.name}</span>
+          <span class="tag ${w.status === "NEWLY DISCOVERED" ? "new" : "known"}">${w.status === "NEWLY DISCOVERED" ? "FRONTIER" : "ESI " + w.esi.toFixed(2)}</span>
+        </div>
+        <div class="sub">${w.designation}</div>`;
+      btn.addEventListener("click", () => {
+        engine.selectWorld(w.id);
+        if (engine.mode === "universe") engine.setMode("orbit");
+      });
+      worldListEl.appendChild(btn);
+    }
+
+    engine = new CosmosEngine(canvas, syncHUD);
+
+    // URL hash / query deep-linking for automated HD screenshots & direct sharing
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("world")) engine.selectWorld(params.get("world"));
+    if (params.get("galaxy")) engine.selectGalaxy(params.get("galaxy"));
+    if (params.get("mode")) engine.setMode(params.get("mode"));
+    if (params.get("alt")) {
+      engine.altitudeKm = Math.max(0.2, Math.min(120, parseFloat(params.get("alt"))));
+      engine.autoDescent = false;
+    }
+
+    document.querySelectorAll(".mode-btn").forEach((btn) => {
+      btn.addEventListener("click", () => engine.setMode(btn.dataset.mode));
+    });
+
+    diveCta.addEventListener("click", () => {
+      if (engine.mode === "universe") engine.setMode("orbit");
+      else if (engine.mode === "orbit") engine.setMode("atmosphere");
+      else engine.setMode("orbit");
+    });
+
+    altSlider.addEventListener("input", () => {
+      engine.autoDescent = false;
+      engine.altitudeKm = parseFloat(altSlider.value);
+      syncHUD();
+    });
+
+    autoDescentBtn.addEventListener("click", () => {
+      if (engine.altitudeKm <= 1) engine.altitudeKm = 115;
+      engine.autoDescent = !engine.autoDescent;
+      syncHUD();
+    });
+
+    document.getElementById("exportBtn").addEventListener("click", () => engine.exportFullHD());
+
+    // Golden Record Provenance Plaque (shows creator Adem AYGÜN + SHA-256 verification)
+    const plaqueDialog = document.getElementById("plaqueDialog");
+    async function openPlaque() {
+      const prov = decodeProvenance();
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${prov}|${COSMIC_SEED}`));
+      const sha = Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+      document.getElementById("plaqueData").textContent =
+        `PROJECT          : COSMOS LEGACY — The Final Gift to Humanity\n` +
+        `ORIGINAL CREATOR : Adem AYGÜN (@timetraveler2099)\n` +
+        `DECODED VECTOR   : ${prov}\n` +
+        `COSMIC SEED      : 0x${COSMIC_SEED.toString(16).toUpperCase()}\n` +
+        `SHA-256 SEAL     : ${sha}\n` +
+        `PNG METADATA     : Embedded in every 1920x1080 export (tEXt: Author)\n` +
+        `VERIFY VIA CLI   : python3 scripts/verify_provenance.py`;
+      plaqueDialog.showModal();
+    }
+    document.getElementById("plaqueBtn").addEventListener("click", openPlaque);
+    document.getElementById("coordsBtn").addEventListener("click", openPlaque);
+    document.getElementById("closePlaqueBtn").addEventListener("click", () => plaqueDialog.close());
+    window.addEventListener("keydown", (e) => {
+      if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "a") {
+        e.preventDefault();
+        openPlaque();
+      }
+    });
+
+    syncHUD();
+    engine.start();
+  </script>
+</body>
+</html>
